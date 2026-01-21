@@ -1,17 +1,25 @@
 const express = require("express");
+const jwt = require("jsonwebtoken");
+const Conversation = require("../models/Conversation");
+const { SECRET } = require("./auth");
+
 const router = express.Router();
 
-const historyStore = {}; // { userId: [ {role, content, time} ] }
+router.get("/", async (req, res) => {
+  try {
+    const token = req.headers.authorization;
+    if (!token) return res.status(401).json([]);
 
-router.post("/save", (req, res) => {
-  const { userId, role, content } = req.body;
-  if (!historyStore[userId]) historyStore[userId] = [];
-  historyStore[userId].push({ role, content, time: Date.now() });
-  res.json({ ok: true });
-});
+    const decoded = jwt.verify(token, SECRET);
 
-router.get("/:userId", (req, res) => {
-  res.json(historyStore[req.params.userId] || []);
+    const history = await Conversation.find({
+      userId: decoded.id
+    }).sort({ createdAt: -1 }); // newest first
+
+    res.json(history);
+  } catch (err) {
+    res.status(500).json([]);
+  }
 });
 
 module.exports = router;

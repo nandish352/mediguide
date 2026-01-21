@@ -1,21 +1,23 @@
 const express = require("express");
+const jwt = require("jsonwebtoken");
+const Conversation = require("../models/Conversation");
+const { SECRET } = require("./auth");
+
 const router = express.Router();
 
-/**
- * POST /chat
- * body: { userId, message, context }
- */
 router.post("/", async (req, res) => {
-  const { message } = req.body;
+  const decoded = jwt.verify(req.headers.authorization, SECRET);
 
-  // TEMP mock (replace with your friend's AI later)
-  const reply =
-    "For this medicine, take it after food. If symptoms continue, consult a doctor.";
+  // AI handled externally (placeholder)
+  const answer = "Explanation generated using AI API";
 
-  res.json({
-    reply,
-    voiceText: reply
+  await Conversation.create({
+    userId: decoded.id,
+    question: req.body.question,
+    answer
   });
+
+  res.json({ answer });
 });
 
 module.exports = router;
